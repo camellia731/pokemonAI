@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Pokémon Championsのミラー映像をPC上で解析するPoke-Zeroダッシュボード">
+  <title>Champions Live · Poke-Zero</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell top-content">
+      <div class="identity"><span class="mark" aria-hidden="true">PZ</span><h1>Champions Live</h1></div>
+      <div class="segmented" role="group" aria-label="映像の種類">
+        <button type="button" id="live-mode" aria-pressed="true">Android</button>
+        <button type="button" id="replay-mode" aria-pressed="false">録画</button>
+      </div>
+      <div class="capture-readout"><span id="scene">待機中</span><span id="time" class="time">00:00</span></div>
+      <div class="source-buttons">
+        <div class="source-status" id="source-status" role="status" aria-atomic="true">
+          <span class="source-light" aria-hidden="true"></span>
+          <strong id="source-state">入力待ち</strong><span id="source-detail" class="sr-only"></span>
+        </div>
+        <a id="mirror-guide" class="source-link" href="https://app.tangoapp.dev/" target="_blank" rel="noopener noreferrer">Tango を開く</a>
+        <button type="button" id="start" class="primary">画面共有を開始</button>
+        <button type="button" id="pause" hidden>一時停止</button>
+        <button type="button" id="stop" hidden>停止</button>
+        <details id="source-options" class="source-options">
+          <summary>入力設定</summary>
+          <div class="source-main">
+            <label class="control version"><span>ゲームバージョン</span><input type="text" id="game-version" placeholder="例 1.3.0" maxlength="40"></label>
+            <label class="control" id="file-control" hidden><span>録画</span><input type="file" id="file" accept=".mp4,.mkv,.mov,.webm,video/*"></label>
+            <div class="seek-row" id="seek-control" hidden><label for="seek">録画の位置（秒）</label><input id="seek" type="number" min="0" step=".1" value="0"><button type="button" id="seek-button">この位置から再生</button></div>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div class="shell"><div class="notice" id="notice" role="alert" hidden></div></div>
+  </header>
+  <main class="shell workbench">
+    <section class="panel video-panel" aria-label="バトル映像">
+      <div class="video">
+        <div id="video-placeholder" class="placeholder">
+          <div class="viewfinder" aria-hidden="true"><span></span></div>
+          <strong id="video-placeholder-title">Android の映像を共有</strong>
+          <p id="video-placeholder-text">Tango で Screen Mirror を表示し、共有先に Tango のタブを選びます。ミラーリングのウィンドウも選べます。</p>
+        </div>
+        <img id="frame" alt="取り込んだバトル映像" hidden>
+      </div>
+    </section>
+
+    <aside class="panel control-panel" aria-label="対戦とパーティの操作">
+      <div id="battle-panel">
+      <section class="control-section recommendations" aria-labelledby="ai-title">
+        <div class="panel-head"><div><h2 id="ai-title">AIの提案</h2><p id="ranking-scope">次の選択を待機中</p></div><span id="turn" class="turn">TURN —</span></div>
+        <div id="ranking" aria-live="polite"></div>
+        <div class="score-foot"><span id="model-state" class="pill"><i></i>モデルを確認中</span><span class="pill" id="processing"><i></i>ローカル処理</span><span id="latency"></span></div>
+      </section>
+
+      <section class="control-section timeline" aria-labelledby="timeline-title">
+        <div class="timeline-header">
+          <div><h2 id="timeline-title">対戦ログ</h2><span id="events-meta">直近のターン</span></div>
+          <button type="button" data-open="correction">認識を訂正</button>
+        </div>
+        <p id="timeline-result" class="timeline-result" hidden></p>
+        <ul id="timeline-review" class="timeline-review" aria-label="確認が必要なログ" hidden></ul>
+        <ol id="events" class="events" aria-label="対戦の経過"></ol>
+      </section>
+
+      <details class="control-section settings" id="battle-details" open>
+        <summary><span>対戦状況</span><span id="result"></span></summary>
+        <div class="combatants" id="combatants"></div>
+        <div class="rosters">
+          <div class="roster"><h3>自分の選出</h3><ol id="picked-team" class="chips"></ol></div>
+        </div>
+      </details>
+
+      <section class="control-section opponent-panel" aria-labelledby="opponent-title">
+        <div class="panel-head"><div><h2 id="opponent-title">相手の選出候補</h2><p id="opponent-hint">選出画面を読み取ると、枠を選んで訂正できます</p></div></div>
+        <ol id="foe-team" class="opponent-slots"></ol>
+      </section>
+
+      <section class="control-section party-overview" aria-labelledby="party-title">
+        <div class="party-overview-row">
+          <div class="party-current"><h2 id="party-title">AIが使うパーティ</h2><p id="active-party">確認中</p></div>
+          <div class="button-row party-actions"><button type="button" id="party-switch" aria-controls="party-switcher" aria-expanded="false" disabled>切り替え</button><button type="button" id="party-manage" disabled>管理</button></div>
+        </div>
+        <p id="next-party" class="party-note" aria-live="polite" hidden></p>
+        <div id="party-switcher" class="party-switcher" hidden>
+          <p id="party-switch-timing" class="party-note" hidden>ここで選んだ編成は次の対戦から使われます。</p>
+          <ul id="party-choices" class="party-choices" aria-label="保存したパーティ"></ul>
+        </div>
+        <p id="party-switch-feedback" class="form-feedback" aria-live="polite"></p>
+      </section>
+
+      <details class="control-section settings" id="correction">
+        <summary><span>認識の訂正</span><span id="correction-summary">訂正待ちなし</span></summary>
+        <div class="settings-body">
+          <div class="correction-form">
+            <label class="control"><span>観測</span><select id="correction-record"></select></label>
+            <label class="control"><span>項目</span><select id="correction-key"></select></label>
+            <label class="control"><span>訂正値</span><input id="correction-value" list="correction-list" placeholder="入力または候補を選択"><datalist id="correction-list"></datalist></label>
+            <button type="button" id="save-correction" class="primary" disabled>訂正を適用</button>
+          </div>
+          <p id="correction-feedback" class="form-feedback" aria-live="polite"></p>
+          <ul id="gaps" class="gaps"></ul>
+        </div>
+      </details>
+
+      <details class="control-section settings" id="recordings">
+        <summary><span>対戦記録</span><span id="recording-count"></span></summary>
+        <div class="settings-body recording-review">
+          <div class="button-row">
+            <label class="control"><span>保存した対戦</span><select id="recording-match"></select></label>
+            <button type="button" id="recording-refresh">更新</button>
+          </div>
+          <div id="recording-review" class="recording-review" hidden>
+            <div class="button-row recording-links">
+              <a id="recording-text" download>棋譜 TXT</a>
+              <a id="recording-json" download>棋譜 JSON</a>
+              <a id="recording-export" download>ZIPを保存</a>
+              <a id="recording-result-image" target="_blank" rel="noopener" hidden>結果画像</a>
+            </div>
+            <section id="recording-opponent" class="recording-opponent" aria-labelledby="recording-opponent-title" hidden>
+              <div class="recording-opponent-head">
+                <h3 id="recording-opponent-title">相手の構築</h3>
+                <span id="recording-opponent-rating"></span>
+              </div>
+              <ol id="recording-opponent-roster" class="recording-roster"></ol>
+            </section>
+            <div class="button-row">
+              <label class="control"><span>勝敗</span><select id="recording-result">
+                <option value="">未確認</option><option value="win">勝ち</option>
+                <option value="loss">負け</option><option value="draw">引き分け</option>
+              </select></label>
+              <button type="button" id="recording-save-result">勝敗を保存</button>
+            </div>
+            <label class="check" id="recording-result-capture-control" hidden>
+              <input type="checkbox" id="recording-result-capture">表示中のゲーム画面を結果画像にする
+            </label>
+            <label class="control"><span>選択場面</span><select id="recording-decision"></select></label>
+            <div id="recording-choice" class="recording-review" hidden>
+              <a id="recording-decision-image" target="_blank" rel="noopener" hidden>選択画面の画像</a>
+              <p id="recording-observed"></p>
+              <p id="recording-options"></p>
+              <label class="control"><span>実際に選んだ手</span><select id="recording-action"></select></label>
+              <button type="button" id="recording-save-choice">実際の手を保存</button>
+            </div>
+          </div>
+          <p id="recordings-feedback" class="form-feedback" aria-live="polite"></p>
+        </div>
+      </details>
+
+      <details class="control-section settings" id="calibration">
+        <summary><span>画面校正</span><span id="calibration-summary">未設定</span></summary>
+        <div class="settings-body">
+          <p id="catalog-status"></p>
+          <p>録画を止めるか技選択画面で待機し、映像を固定して範囲をドラッグします。</p>
+          <div class="calibration-layout">
+            <div id="selection-area" class="selection-area"><img id="frozen" alt="範囲指定に使うフレーム" hidden><div id="rectangle" hidden></div><p id="frozen-hint">「フレームを取得」で映像を固定</p></div>
+            <div class="calibration-controls">
+              <label class="control"><span>登録するもの</span><select id="calibration-mode"><option value="anchor">シーンの基準枠</option><option value="field">読み取り範囲</option><option value="icon">ポケモンのアイコン</option><option value="viewport">ゲーム領域</option></select></label>
+              <label class="control" id="calibration-scene-control"><span>画面</span><select id="calibration-scene"></select></label>
+              <label class="control" id="calibration-field-control" hidden><span>項目</span><select id="calibration-field"></select></label>
+              <label class="control" id="calibration-flag-control" hidden><span>見本の状態</span><select id="calibration-flag"><option value="on">有効</option><option value="off">無効</option></select></label>
+              <label class="control" id="calibration-icon-control" hidden><span>ポケモン</span><input id="calibration-icon" list="species-list" placeholder="種族名・ID"><datalist id="species-list"></datalist></label>
+              <label class="check" id="calibration-icons-control" hidden><input id="calibration-icons" type="checkbox">アイコンで照合</label>
+              <label class="check" id="calibration-replace-control"><input id="calibration-replace" type="checkbox">この画面の基準枠を置き換える</label>
+              <div class="button-row"><button type="button" id="freeze">フレームを取得</button><button type="button" id="save-calibration" class="primary" disabled>範囲を保存</button></div>
+              <p id="calibration-feedback" class="form-feedback" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </details>
+      </div>
+
+      <section id="party-manager" class="party-manager" aria-labelledby="party-manager-title" hidden>
+        <div class="panel-head">
+          <h2 id="party-manager-title" tabindex="-1">パーティ管理</h2>
+          <button type="button" id="party-back">対戦に戻る</button>
+        </div>
+        <p id="party-manager-feedback" class="form-feedback" aria-live="polite"></p>
+        <div id="party-library" class="party-manager-body">
+          <div class="party-library-head"><h3 id="party-count" tabindex="-1">保存したパーティ</h3><button type="button" id="party-create" class="primary" disabled>新規登録</button></div>
+          <ul id="party-list" class="party-list" aria-labelledby="party-count"></ul>
+        </div>
+        <form id="party-editor" class="party-manager-body party-editor" aria-labelledby="party-editor-title" hidden>
+          <h3 id="party-editor-title">パーティを編集</h3>
+          <label class="control"><span>パーティ名</span><input id="party-name" type="text" maxlength="60" required></label>
+          <label class="control"><span>Showdown形式の6体</span><textarea id="party-paste" rows="12" spellcheck="false" required></textarea></label>
+          <p id="party-editor-feedback" class="form-feedback" aria-live="polite"></p>
+          <div class="button-row party-form-actions"><button type="button" id="party-cancel">キャンセル</button><button type="submit" id="party-save" class="primary">変更を保存</button></div>
+        </form>
+        <section id="party-delete" class="party-manager-body party-delete" aria-labelledby="party-delete-title" hidden>
+          <h3 id="party-delete-title" tabindex="-1">パーティを削除</h3>
+          <p id="party-delete-message"></p>
+          <p id="party-delete-feedback" class="form-feedback" aria-live="polite"></p>
+          <div class="button-row party-form-actions"><button type="button" id="party-delete-cancel">キャンセル</button><button type="button" id="party-delete-confirm" class="danger">削除する</button></div>
+        </section>
+      </section>
+    </aside>
+  </main>
+  <dialog id="quick-correction" class="quick-correction" aria-labelledby="quick-title">
+    <form id="quick-correction-form">
+      <h2 id="quick-title">対戦ログの確認</h2>
+      <p id="quick-context"></p>
+      <a id="quick-evidence" target="_blank" rel="noopener" hidden>この字幕の根拠画像</a>
+      <a id="quick-move-evidence" target="_blank" rel="noopener" hidden>技名を読んだ画像</a>
+      <label id="quick-field" class="control"><span>対戦メッセージ</span><textarea id="quick-message" rows="3" maxlength="2000" spellcheck="false"></textarea></label>
+      <p id="quick-feedback" class="form-feedback" role="status"></p>
+      <div class="button-row quick-actions">
+        <button type="button" id="quick-close">閉じる</button>
+        <button type="button" id="quick-resolve">確認済みにする</button>
+        <button type="submit" id="quick-save" class="primary">訂正を適用</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

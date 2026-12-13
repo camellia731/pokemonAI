@@ -1,0 +1,208 @@
+{
+  "fresh": {
+    "original": {
+      "games": 1152,
+      "points": 491.0,
+      "wins": 488,
+      "draws": 6,
+      "rate": 0.4262152777777778,
+      "per_pool": [
+        0.5208333333333334,
+        0.35026041666666663,
+        0.4075520833333333
+      ]
+    },
+    "mean": {
+      "games": 1152,
+      "points": 659.0,
+      "wins": 655,
+      "draws": 8,
+      "rate": 0.5720486111111112,
+      "per_pool": [
+        0.62890625,
+        0.5208333333333334,
+        0.56640625
+      ]
+    },
+    "cover": {
+      "games": 1152,
+      "points": 647.0,
+      "wins": 644,
+      "draws": 6,
+      "rate": 0.5616319444444444,
+      "per_pool": [
+        0.6705729166666666,
+        0.5208333333333334,
+        0.4934895833333333
+      ]
+    },
+    "tuned": {
+      "games": 1152,
+      "points": 642.5,
+      "wins": 640,
+      "draws": 5,
+      "rate": 0.5577256944444444,
+      "per_pool": [
+        0.59375,
+        0.5611979166666666,
+        0.5182291666666666
+      ]
+    },
+    "final": {
+      "games": 1152,
+      "points": 704.0,
+      "wins": 703,
+      "draws": 2,
+      "rate": 0.6111111111111112,
+      "per_pool": [
+        0.6796875,
+        0.5546875,
+        0.5989583333333334
+      ]
+    }
+  },
+  "cross": {
+    "original": {
+      "games": 384,
+      "points": 96.5,
+      "wins": 95,
+      "draws": 3,
+      "rate": 0.25130208333333337,
+      "per_pool": [
+        0.3359375,
+        0.25390625,
+        0.1640625
+      ]
+    },
+    "mean": {
+      "games": 384,
+      "points": 167.5,
+      "wins": 167,
+      "draws": 1,
+      "rate": 0.4361979166666667,
+      "per_pool": [
+        0.59765625,
+        0.3671875,
+        0.34375
+      ]
+    },
+    "cover": {
+      "games": 384,
+      "points": 168.0,
+      "wins": 168,
+      "draws": 0,
+      "rate": 0.4375,
+      "per_pool": [
+        0.671875,
+        0.359375,
+        0.28125
+      ]
+    },
+    "tuned": {
+      "games": 384,
+      "points": 181.0,
+      "wins": 181,
+      "draws": 0,
+      "rate": 0.4713541666666667,
+      "per_pool": [
+        0.6171875,
+        0.4453125,
+        0.3515625
+      ]
+    },
+    "final": {
+      "games": 384,
+      "points": 202.0,
+      "wins": 201,
+      "draws": 2,
+      "rate": 0.5260416666666666,
+      "per_pool": [
+        0.671875,
+        0.4765625,
+        0.4296875
+      ]
+    }
+  },
+  "items": {
+    "specs": {
+      "games": 384,
+      "points": 219.0,
+      "wins": 219,
+      "draws": 0,
+      "rate": 0.5703125,
+      "per_pool": [
+        0.5703125
+      ]
+    },
+    "empty": {
+      "games": 384,
+      "points": 211.0,
+      "wins": 211,
+      "draws": 0,
+      "rate": 0.5494791666666666,
+      "per_pool": [
+        0.5494791666666666
+      ]
+    },
+    "edited": {
+      "games": 384,
+      "points": 246.0,
+      "wins": 246,
+      "draws": 0,
+      "rate": 0.640625,
+      "per_pool": [
+        0.640625
+      ]
+    }
+  },
+  "preview": {
+    "random": {
+      "wins": 32,
+      "losses": 64,
+      "draws": 0,
+      "timeouts": 0,
+      "move_recall": 0.06293402777777778
+    },
+    "threat": {
+      "wins": 31,
+      "losses": 65,
+      "draws": 0,
+      "timeouts": 0,
+      "move_recall": 0.06705729166666667
+    },
+    "open": {
+      "wins": 24,
+      "losses": 72,
+      "draws": 0,
+      "timeouts": 0
+    },
+    "changed": 15
+  },
+  "first_edit": {
+    "members": 80,
+    "states": 374,
+    "uniquely_best_moves": {
+      "old": 1.5875,
+      "mean": 2.0125,
+      "cover": 2.5625
+    }
+  },
+  "teams": {
+    "games": 256,
+    "points": 129.5,
+    "both": 41,
+    "ordered": 24,
+    "fired": 88,
+    "linked": 14,
+    "timeouts": 1
+  },
+  "controls": {
+    "games": 256,
+    "points": 125.0,
+    "both": 27,
+    "ordered": 12,
+    "fired": 39,
+    "linked": 5,
+    "timeouts": 0
+  }
+}
